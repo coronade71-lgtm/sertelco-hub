@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sertelco Content Hub</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0f1e; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+button { cursor: pointer; font-family: inherit; }
+select { font-family: inherit; cursor: pointer; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0d1425; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+.nav { border-bottom: 1px solid #1e293b; padding: 0 32px; display: flex; align-items: center; background: #0d1425; position: sticky; top: 0; z-index: 100; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 16px 32px 16px 0; border-right: 1px solid #1e293b; margin-right: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #6366f1; box-shadow: 0 0 8px #6366f1; }
+.nav-btn { padding: 20px 20px; background: none; border: none; font-size: 13px; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.nav-btn.active { color: #6366f1; border-bottom-color: #6366f1; }
+.container { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid6 { display: grid; grid-template-columns: repeat(6,1fr); gap: 12px; }
+.card { background: #0d1425; border: 1px solid #1e293b; border-radius: 12px; padding: 20px 24px; position: relative; overflow: hidden; }
+.progress-bar-wrap { height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6366f1, #22c55e); }
+.section-title { font-size: 14px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; margin-top: 32px; }
+.filter-group { display: flex; gap: 4px; background: #0d1425; border: 1px solid #1e293b; border-radius: 10px; padding: 4px; }
+.filter-btn { padding: 6px 14px; border-radius: 7px; border: none; font-size: 12px; font-weight: 600; background: none; color: #64748b; }
+.filter-btn.active { background: #6366f1; color: #fff; }
+.filters { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: #111827; border-bottom: 1px solid #1e293b; }
+th { padding: 12px 14px; text-align: left; color: #475569; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+tbody tr { border-bottom: 1px solid #0f172a; }
+tbody tr:nth-child(even) { background: #0a1020; }
+tbody tr:hover { background: #111827 !important; }
+td { padding: 10px 14px; vertical-align: middle; }
+.status-select { border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+.vobo-btn { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #334155; background: #1e293b; font-size: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: #4ade80; }
+.vobo-btn.checked { border-color: #22c55e; background: #14532d; }
+.table-wrap { background: #0d1425; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+.badge { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 3px 8px; font-size: 11px; color: #94a3b8; white-space: nowrap; }
+.funnel-badge { background: #1c1f2e; border: 1px solid #2d3752; border-radius: 6px; padding: 3px 8px; font-size: 11px; color: #818cf8; white-space: nowrap; }
+.bottom-stats { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.bottom-stat { display: flex; align-items: center; gap: 8px; background: #0d1425; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 16px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">
+    <div class="dot"></div>
+    <span style="font-weight:700;font-size:14px;letter-spacing:0.08em;color:#f1f5f9;text-transform:uppercase">Sertelco</span>
+    <span style="font-size:11px;color:#475569;margin-left:4px">Content Hub</span>
+  </div>
+  <button class="nav-btn active" id="btn-dashboard" onclick="showView('dashboard')">📊 Dashboard</button>
+  <button class="nav-btn" id="btn-battery" onclick="showView('battery')">🗂️ Batería de Medios</button>
+</nav>
+
+<div class="container">
+  <div id="view-dashboard"></div>
+  <div id="view-battery" style="display:none"></div>
+</div>
+
+<script>
+const campaigns = [
+  { id:1, name:"Reconocimiento de Marca", objective:"Incrementar reconocimiento de Sertelco como partner confiable en infraestructura telecom en zonas objetivo (noreste, centro y bajío).", duration:"6 meses (Abril – Septiembre)", budget:85000, spent:32000, kpis:["+60% Alcance","+70% Impresiones","30 Menciones"], color:"#6366f1", accent:"#a5b4fc" },
+  { id:2, name:"Activación de Marca + HDD + México Connect", objective:"Activación B2B en al menos 3 ferias/eventos del sector telecom para generar 150 contactos B2B calificados y amplificación digital.", duration:"6 meses (Abril – Septiembre)", budget:120000, spent:41000, kpis:["150 Contactos B2B","3 Ferias/eventos","120 Compartidos","30 Menciones"], color:"#0ea5e9", accent:"#7dd3fc" },
+];
+
+const rawContent = [
+  {semana:"Semana 1",dia:"Miércoles",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Imagen estática",objetivo:"Awareness",tema:"Presentación de Sertelco como partner confiable",funnel:"Awareness",campana:1},
+  {semana:"Semana 1",dia:"Viernes",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Reel / video vertical",objetivo:"Video Views / Awareness",tema:"Behind the scenes en campo",funnel:"Awareness",campana:1},
+  {semana:"Semana 2",dia:"Lunes",mes:"Abril",plataforma:"LinkedIn EGC",formato:"Carrusel / document ad",objetivo:"Awareness / Engagement",tema:"Portafolio de servicios Sertelco",funnel:"Awareness / Interés",campana:1},
+  {semana:"Semana 2",dia:"Miércoles",mes:"Abril",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Awareness",tema:"Infraestructura responsable / reputación de marca",funnel:"Awareness",campana:1},
+  {semana:"Semana 2",dia:"Viernes",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Carrusel",objetivo:"Engagement / Awareness",tema:"5 claves de una obra telecom responsable",funnel:"Interés",campana:1},
+  {semana:"Semana 3",dia:"Lunes",mes:"Abril",plataforma:"LinkedIn EGC",formato:"Imagen + copy técnico",objetivo:"Engagement / Brand consideration",tema:"Cobertura y capacidad operativa",funnel:"Interés",campana:1},
+  {semana:"Semana 3",dia:"Miércoles",mes:"Abril",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Awareness / Brand trust",tema:"Seguridad como valor de negocio",funnel:"Awareness / Interés",campana:1},
+  {semana:"Semana 3",dia:"Viernes",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Reel / video vertical",objetivo:"Video Views / Engagement",tema:"Rutina de seguridad en campo",funnel:"Interés",campana:1},
+  {semana:"Semana 4",dia:"Lunes",mes:"Abril",plataforma:"LinkedIn EGC",formato:"Carrusel / document ad",objetivo:"Consideration",tema:"Errores que un partner serio evita en proyectos telecom",funnel:"Interés / Deseo",campana:1},
+  {semana:"Semana 4",dia:"Miércoles",mes:"Abril",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Brand recall / Awareness",tema:"Presencia estratégica en la conversación de industria",funnel:"Awareness",campana:1},
+  {semana:"Semana 4",dia:"Viernes",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Reel / video testimonial",objetivo:"Engagement / Consideration",tema:"Testimonio operativo de líder técnico o supervisor",funnel:"Interés / Deseo",campana:1},
+  {semana:"Semana 4",dia:"Lunes (2)",mes:"Abril",plataforma:"Facebook + Instagram",formato:"Carrusel / imagen de cierre",objetivo:"Consideration / Tráfico",tema:"¿Qué buscar en un partner para nuevos proyectos telecom?",funnel:"Deseo / Consideration",campana:1},
+  {semana:"Semana 1",dia:"Lunes",mes:"Mayo",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Awareness",tema:"Inicio de mes: la infraestructura que sostiene la conectividad",funnel:"Awareness",campana:1},
+  {semana:"Semana 1",dia:"Miércoles",mes:"Mayo",plataforma:"Facebook + Instagram",formato:"Reel / video vertical",objetivo:"Video Views / Awareness",tema:"Proceso real en campo: de la planeación a la ejecución",funnel:"Awareness",campana:1},
+  {semana:"Semana 1",dia:"Viernes",mes:"Mayo",plataforma:"LinkedIn EGC",formato:"Carrusel / document ad",objetivo:"Engagement / Brand consideration",tema:"Qué distingue a un partner confiable en telecom",funnel:"Interés",campana:1},
+  {semana:"Semana 2",dia:"Lunes",mes:"Mayo",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Awareness / Brand trust",tema:"Capacidad operativa y respuesta en proyectos críticos",funnel:"Awareness / Interés",campana:1},
+  {semana:"Semana 2",dia:"Miércoles",mes:"Mayo",plataforma:"Facebook + Instagram",formato:"Carrusel",objetivo:"Engagement",tema:"5 elementos que fortalecen una ejecución telecom confiable",funnel:"Interés",campana:1},
+  {semana:"Semana 2",dia:"Viernes",mes:"Mayo",plataforma:"LinkedIn EGC",formato:"Imagen + copy técnico",objetivo:"Brand consideration",tema:"Ejecución con orden, procesos y supervisión",funnel:"Interés",campana:1},
+  {semana:"Semana 3",dia:"Lunes",mes:"Mayo",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática",objetivo:"Awareness",tema:"Previo al Día Mundial de las Telecomunicaciones",funnel:"Awareness",campana:1},
+  {semana:"Semana 3",dia:"Miércoles (17 mayo)",mes:"Mayo",plataforma:"Facebook + Instagram + LinkedIn",formato:"Video corto / motion premium",objetivo:"Awareness / Engagement",tema:"Día Mundial de las Telecomunicaciones y la Sociedad de la Información",funnel:"Awareness / Interés",campana:1},
+  {semana:"Semana 3",dia:"Viernes",mes:"Mayo",plataforma:"LinkedIn EGC",formato:"Carrusel / document ad",objetivo:"Consideration",tema:"Retos comunes en proyectos telecom y cómo enfrentarlos",funnel:"Interés / Deseo",campana:1},
+  {semana:"Semana 4",dia:"Lunes",mes:"Mayo",plataforma:"Facebook + Instagram",formato:"Reel / video testimonial",objetivo:"Engagement / Consideration",tema:"Voz del equipo: experiencia que se refleja en campo",funnel:"Interés / Deseo",campana:1},
+  {semana:"Semana 4",dia:"Miércoles",mes:"Mayo",plataforma:"Facebook + Instagram + LinkedIn",formato:"Imagen estática / carrusel breve",objetivo:"Brand recall / Interés",tema:"Lo que una empresa debe evaluar antes de elegir partner telecom",funnel:"Deseo",campana:1},
+  {semana:"Semana 4",dia:"Viernes",mes:"Mayo",plataforma:"Facebook + Instagram",formato:"Imagen de cierre / carrusel resumen",objetivo:"Consideration / Tráfico",tema:"Cierre de mes: experiencia, infraestructura y confianza",funnel:"Deseo / Consideration",campana:1},
+];
+
+const STATUSES = ["No Iniciado","En Progreso","Publicado"];
+const STATUS_STYLES = {
+  "No Iniciado": {bg:"#1e293b",color:"#94a3b8",dot:"#475569",border:"#47556944"},
+  "En Progreso":  {bg:"#1e3a5f",color:"#60a5fa",dot:"#3b82f6",border:"#3b82f644"},
+  "Publicado":    {bg:"#14532d",color:"#4ade80",dot:"#22c55e",border:"#22c55e44"},
+};
+const MONTH_COLORS = ["#6366f1","#0ea5e9","#22c55e","#f59e0b","#ec4899","#8b5cf6"];
+const MONTHS = ["Abril","Mayo","Junio","Julio","Agosto","Septiembre"];
+
+let items = rawContent.map((r,i) => ({...r, id:i, status:"No Iniciado", vobo:false}));
+let filterMes = "Todos";
+let filterCampana = 0;
+let filterStatus = "Todos";
+let currentView = "dashboard";
+
+function getFiltered() {
+  return items.filter(item => {
+    if (filterMes !== "Todos" && item.mes !== filterMes) return false;
+    if (filterCampana !== 0 && item.campana !== filterCampana) return false;
+    if (filterStatus !== "Todos" && item.status !== filterStatus) return false;
+    return true;
+  });
+}
+
+function pie(value, max, color, size) {
+  size = size || 56;
+  const pct = Math.min(value/max, 1);
+  const r = (size-8)/2;
+  const circ = 2*Math.PI*r;
+  const dash = pct*circ;
+  const c = size/2;
+  return '<svg width="'+size+'" height="'+size+'" style="transform:rotate(-90deg);flex-shrink:0"><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="#1e293b" stroke-width="6"/><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="6" stroke-dasharray="'+dash+' '+circ+'" stroke-linecap="round"/></svg>';
+}
+
+function renderDashboard() {
+  const total = items.length;
+  const published = items.filter(i=>i.status==="Publicado").length;
+  const inProgress = items.filter(i=>i.status==="En Progreso").length;
+  const notStarted = items.filter(i=>i.status==="No Iniciado").length;
+  const voboDone = items.filter(i=>i.vobo).length;
+  const pubPct = Math.round((published/total)*100);
+
+  const stats = [
+    {label:"Total de Piezas",value:total,sub:"en batería",color:"#6366f1",icon:"📦"},
+    {label:"Publicadas",value:published,sub:pubPct+"% completado",color:"#22c55e",icon:"✅"},
+    {label:"En Progreso",value:inProgress,sub:"piezas activas",color:"#f59e0b",icon:"🔄"},
+    {label:"VoBo Aprobados",value:voboDone,sub:"de "+total+" piezas",color:"#0ea5e9",icon:"👁️"},
+  ];
+
+  let h = '<div style="margin-bottom:32px"><h1 style="font-size:28px;font-weight:800;color:#f8fafc;letter-spacing:-0.02em">Panel de Campañas</h1><p style="color:#64748b;margin-top:4px;font-size:14px">Monitoreo general del proceso de publicación de contenido</p></div>';
+
+  h += '<div class="grid4">';
+  stats.forEach(function(s) {
+    h += '<div class="card"><div style="position:absolute;top:0;left:0;width:3px;height:100%;background:'+s.color+';border-radius:12px 0 0 12px"></div><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px">'+s.label+'</div><div style="font-size:36px;font-weight:800;color:'+s.color+';line-height:1">'+s.value+'</div><div style="font-size:12px;color:#475569;margin-top:4px">'+s.sub+'</div></div><span style="font-size:28px;opacity:0.6">'+s.icon+'</span></div></div>';
+  });
+  h += '</div>';
+
+  h += '<div style="background:#0d1425;border:1px solid #1e293b;border-radius:12px;padding:24px;margin-bottom:32px"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="font-size:13px;font-weight:600;color:#cbd5e1">Progreso General de Publicación</span><span style="font-size:13px;color:#6366f1;font-weight:700">'+pubPct+'%</span></div><div class="progress-bar-wrap"><div class="progress-bar" style="width:'+pubPct+'%"></div></div><div style="display:flex;gap:24px;margin-top:12px">';
+  [{l:"No Iniciado",c:notStarted,col:"#475569"},{l:"En Progreso",c:inProgress,col:"#3b82f6"},{l:"Publicado",c:published,col:"#22c55e"}].forEach(function(s){
+    h += '<div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:50%;background:'+s.col+'"></div><span style="font-size:12px;color:#64748b">'+s.l+': <strong style="color:#cbd5e1">'+s.c+'</strong></span></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="section-title" style="margin-top:0">Campañas Activas</div><div class="grid2">';
+  campaigns.forEach(function(camp) {
+    const campItems = items.filter(function(i){return i.campana===camp.id;});
+    const campPub = campItems.filter(function(i){return i.status==="Publicado";}).length;
+    const campPct = Math.round((campPub/campItems.length)*100);
+    const budgetPct = Math.round((camp.spent/camp.budget)*100);
+    h += '<div style="background:#0d1425;border:1px solid '+camp.color+'33;border-radius:16px;padding:28px">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px"><div>';
+    h += '<div style="display:inline-flex;align-items:center;gap:6px;background:'+camp.color+'22;border:1px solid '+camp.color+'44;border-radius:6px;padding:3px 10px;margin-bottom:10px"><div style="width:6px;height:6px;border-radius:50%;background:'+camp.color+'"></div><span style="font-size:11px;color:'+camp.accent+';font-weight:600">OBJ '+camp.id+'</span></div>';
+    h += '<h3 style="font-size:17px;font-weight:700;color:#f1f5f9;line-height:1.3">'+camp.name+'</h3>';
+    h += '<p style="font-size:12px;color:#64748b;margin-top:4px">'+camp.duration+'</p></div>';
+    h += pie(campPub,campItems.length,camp.color);
+    h += '</div><p style="font-size:13px;color:#94a3b8;line-height:1.6;margin-bottom:16px">'+camp.objective+'</p>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px">';
+    camp.kpis.forEach(function(k){h+='<span style="background:#1e293b;border:1px solid #334155;border-radius:6px;padding:3px 10px;font-size:11px;color:#94a3b8">'+k+'</span>';});
+    h += '</div>';
+    h += '<div style="background:#111827;border-radius:10px;padding:16px;margin-bottom:16px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;color:#64748b">💰 Presupuesto</span><span style="font-size:12px;color:#94a3b8">$'+camp.spent.toLocaleString()+' / $'+camp.budget.toLocaleString()+'</span></div><div style="height:6px;background:#1e293b;border-radius:99px;overflow:hidden"><div style="width:'+budgetPct+'%;height:100%;background:linear-gradient(90deg,'+camp.color+','+camp.accent+');border-radius:99px"></div></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:11px;color:#475569">Ejercido: '+budgetPct+'%</span><span style="font-size:11px;color:#475569">Restante: $'+(camp.budget-camp.spent).toLocaleString()+'</span></div></div>';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#64748b">Piezas publicadas: <strong style="color:'+camp.accent+'">'+campPub+'/'+campItems.length+'</strong></span><span style="font-size:13px;font-weight:700;color:'+camp.color+'">'+campPct+'%</span></div>';
+    h += '<div style="height:4px;background:#1e293b;border-radius:99px;margin-top:8px;overflow:hidden"><div style="width:'+campPct+'%;height:100%;background:'+camp.color+';border-radius:99px"></div></div>';
+    h += '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="section-title">Progreso por Mes</div><div class="grid6">';
+  MONTHS.forEach(function(mes,idx) {
+    const mesItems = items.filter(function(i){return i.mes===mes;});
+    const mesPub = mesItems.filter(function(i){return i.status==="Publicado";}).length;
+    const mesPct = mesItems.length>0 ? Math.round((mesPub/mesItems.length)*100) : 0;
+    const col = MONTH_COLORS[idx];
+    h += '<div style="background:#0d1425;border:1px solid #1e293b;border-radius:10px;padding:16px;text-align:center"><div style="font-size:11px;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em">'+mes+'</div>';
+    if (mesItems.length>0) {
+      h += '<div style="font-size:24px;font-weight:800;color:'+col+'">'+mesPct+'%</div><div style="font-size:11px;color:#475569;margin-top:2px">'+mesPub+'/'+mesItems.length+' piezas</div><div style="height:4px;background:#1e293b;border-radius:99px;margin-top:10px;overflow:hidden"><div style="width:'+mesPct+'%;height:100%;background:'+col+';border-radius:99px"></div></div>';
+    } else {
+      h += '<div style="font-size:12px;color:#334155;margin-top:8px">Sin contenido</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  document.getElementById('view-dashboard').innerHTML = h;
+}
+
+function renderBattery() {
+  const filtered = getFiltered();
+  const meses = ["Todos"].concat(Array.from(new Set(items.map(function(i){return i.mes;}))));
+
+  let h = '<div style="margin-bottom:24px"><h1 style="font-size:28px;font-weight:800;color:#f8fafc;letter-spacing:-0.02em">Batería de Medios</h1><p style="color:#64748b;margin-top:4px;font-size:14px">Gestión y seguimiento de piezas de contenido por campaña</p></div>';
+
+  h += '<div class="filters"><div class="filter-group">';
+  meses.forEach(function(m){h+='<button class="filter-btn'+(filterMes===m?' active':'')+'" onclick="setFilter(\'mes\',\''+m+'\')">'+m+'</button>';});
+  h += '</div><div class="filter-group"><button class="filter-btn'+(filterCampana===0?' active':'')+'" onclick="setFilter(\'campana\',0)">Todas</button>';
+  campaigns.forEach(function(c){h+='<button class="filter-btn'+(filterCampana===c.id?' active':'')+'" onclick="setFilter(\'campana\','+c.id+')">OBJ '+c.id+'</button>';});
+  h += '</div><div class="filter-group"><button class="filter-btn'+(filterStatus==='Todos'?' active':'')+'" onclick="setFilter(\'status\',\'Todos\')">Todos</button>';
+  STATUSES.forEach(function(s){h+='<button class="filter-btn'+(filterStatus===s?' active':'')+'" onclick="setFilter(\'status\',\''+s+'\')">'+s+'</button>';});
+  h += '</div><div style="margin-left:auto;display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#64748b">Mostrando</span><span style="font-size:14px;font-weight:700;color:#6366f1">'+filtered.length+'</span><span style="font-size:12px;color:#64748b">piezas</span></div></div>';
+
+  h += '<div class="table-wrap"><div class="table-scroll"><table><thead><tr><th>Estatus</th><th>VoBo ✓</th><th>Mes</th><th>Semana / Día</th><th>Campaña</th><th>Plataforma</th><th>Formato</th><th>Objetivo</th><th style="min-width:260px">Tema</th><th>Funnel</th></tr></thead><tbody>';
+
+  if (filtered.length===0) {
+    h += '<tr><td colspan="10" style="text-align:center;padding:60px;color:#334155"><div style="font-size:40px;margin-bottom:12px">🔍</div><div>Sin resultados con estos filtros</div></td></tr>';
+  } else {
+    filtered.forEach(function(item) {
+      const st = STATUS_STYLES[item.status];
+      const camp = campaigns.find(function(c){return c.id===item.campana;});
+      const opts = STATUSES.map(function(s){return '<option value="'+s+'"'+(item.status===s?' selected':'')+'>'+( s==="No Iniciado"?"⬜ No Iniciado":s==="En Progreso"?"🔵 En Progreso":"🟢 Publicado")+'</option>';}).join('');
+      h += '<tr>';
+      h += '<td><select class="status-select" style="background:'+st.bg+';color:'+st.color+';border:1px solid '+st.border+'" onchange="updateItem('+item.id+',\'status\',this.value)">'+opts+'</select></td>';
+      h += '<td style="text-align:center"><button class="vobo-btn'+(item.vobo?' checked':'')+'" onclick="updateItem('+item.id+',\'vobo\','+(item.vobo?'false':'true')+')">'+(item.vobo?'✓':'')+'</button></td>';
+      h += '<td style="font-size:12px;color:#64748b">'+item.mes+'</td>';
+      h += '<td><div style="font-size:12px;color:#94a3b8;font-weight:600">'+item.semana+'</div><div style="font-size:11px;color:#475569">'+item.dia+'</div></td>';
+      h += '<td><span style="background:'+camp.color+'22;border:1px solid '+camp.color+'44;color:'+camp.accent+';border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700">OBJ '+item.campana+'</span></td>';
+      h += '<td style="font-size:12px;color:#94a3b8">'+item.plataforma+'</td>';
+      h += '<td><span class="badge">'+item.formato+'</span></td>';
+      h += '<td style="font-size:12px;color:#64748b">'+item.objetivo+'</td>';
+      h += '<td style="font-size:12px;color:#cbd5e1;line-height:1.5">'+item.tema+'</td>';
+      h += '<td><span class="funnel-badge">'+item.funnel+'</span></td>';
+      h += '</tr>';
+    });
+  }
+  h += '</tbody></table></div></div>';
+
+  h += '<div class="bottom-stats">';
+  STATUSES.forEach(function(s){
+    const count = filtered.filter(function(i){return i.status===s;}).length;
+    const col = STATUS_STYLES[s];
+    h += '<div class="bottom-stat"><div style="width:8px;height:8px;border-radius:50%;background:'+col.dot+'"></div><span>'+s+':</span><strong style="color:'+col.color+'">'+count+'</strong></div>';
+  });
+  h += '<div class="bottom-stat" style="margin-left:auto"><span>VoBo aprobados:</span><strong style="color:#22c55e">'+filtered.filter(function(i){return i.vobo;}).length+' / '+filtered.length+'</strong></div>';
+  h += '</div>';
+
+  document.getElementById('view-battery').innerHTML = h;
+}
+
+function updateItem(id, field, value) {
+  const item = items.find(function(i){return i.id===id;});
+  if (item) {
+    item[field] = (field==='vobo') ? (value==='true'||value===true) : value;
+    if (currentView==='dashboard') renderDashboard();
+    else renderBattery();
+  }
+}
+
+function setFilter(type, value) {
+  if (type==='mes') filterMes = value;
+  else if (type==='campana') filterCampana = parseInt(value)||0;
+  else filterStatus = value;
+  renderBattery();
+}
+
+function showView(view) {
+  currentView = view;
+  document.getElementById('view-dashboard').style.display = view==='dashboard'?'':'none';
+  document.getElementById('view-battery').style.display = view==='battery'?'':'none';
+  document.getElementById('btn-dashboard').className = 'nav-btn'+(view==='dashboard'?' active':'');
+  document.getElementById('btn-battery').className = 'nav-btn'+(view==='battery'?' active':'');
+  if (view==='dashboard') renderDashboard();
+  else renderBattery();
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
